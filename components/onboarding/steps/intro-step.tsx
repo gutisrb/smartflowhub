@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { motion, useReducedMotion } from "framer-motion"
 import { ChannelStrip } from "@/components/onboarding/channel-strip"
 import { isServiceNiche, isQuoteNiche } from "@/lib/onboarding/tour-slots"
@@ -35,6 +36,11 @@ interface IntroStepProps {
  */
 export function IntroStep({ brandColor = "#10b981", clientName, niche, artUrl, logoUrl, inStore, stays, onNext }: IntroStepProps) {
   const reduce = useReducedMotion()
+  // A linked picture that does not load (16 emailed demos, 2026-12-10: never deployed, production answered 404) used to leave a
+  // flat dark screen, because the backdrop below only showed when there was no link at all. Now a failed picture falls back too.
+  const [artFailed, setArtFailed] = useState(false)
+  useEffect(() => setArtFailed(false), [artUrl])
+  const showArt = !!artUrl && !artFailed
   // "Termini izlaze" to a perfumery is nonsense — the outcome noun has to follow
   // the business, here and everywhere else the line is repeated.
   const quote = isQuoteNiche(niche)
@@ -42,18 +48,25 @@ export function IntroStep({ brandColor = "#10b981", clientName, niche, artUrl, l
 
   return (
     <div className="fixed inset-0 z-[300] overflow-hidden" style={{ background: "#05080c" }}>
-      {artUrl ? (
+      {showArt ? (
         <motion.div
           initial={reduce ? false : { opacity: 0, scale: 1.05 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1] }}
           className="absolute inset-0"
         >
-          <img src={artUrl} alt="" className="w-full h-full object-cover object-right" />
+          <img
+            src={artUrl!}
+            alt=""
+            className="w-full h-full object-cover object-right"
+            onError={() => setArtFailed(true)}
+            // an error that fired before React attached the handler still leaves a broken image: catch it on mount
+            ref={(el) => { if (el && el.complete && el.naturalWidth === 0) setArtFailed(true) }}
+          />
         </motion.div>
       ) : (
         <>
-          {/* No tenant-specific art yet: fall back to the shared backdrop rather than a flat dark screen. */}
+          {/* No tenant-specific art, or it failed to load: the shared backdrop, never a flat dark screen. */}
           <img src="/onboarding/intro-bg.jpg" alt="" className="absolute inset-0 w-full h-full object-cover object-right opacity-60" />
           <div
             className="absolute right-[18%] top-1/2 -translate-y-1/2 w-[42rem] h-[42rem] rounded-full blur-[170px]"
