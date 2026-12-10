@@ -132,6 +132,17 @@ export function TourFocus({ beats, follow = NO_FOLLOW, brandColor = "#10b981", b
       // element (the chat thread, the calendar) pushed the page down and cut off
       // the header, so: if its top is already in frame, leave the page alone.
       const r = el.getBoundingClientRect()
+      // On a phone the narration is a bottom sheet (onboarding-tour.tsx publishes its height): the target has to sit ABOVE it,
+      // so it is lined up under the header instead of centred in the whole screen.
+      const sheetH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tour-sheet-h")) || 0
+      if (sheetH > 0) {
+        const clear = r.top >= 64 && r.bottom <= window.innerHeight - sheetH - 8
+        // a tall target (the conversation) goes to the top of the screen so it gets all the room above the sheet
+        const tallAndLow = r.height > 200 && r.top > 120
+        if (!clear || tallAndLow) el.scrollIntoView({ behavior: "smooth", block: "start" })
+        point(sel)
+        return
+      }
       const topVisible = r.top >= 64 && r.top < window.innerHeight * 0.5
       const fitsBelow = r.bottom <= window.innerHeight - 40
       if (!topVisible && !fitsBelow) {

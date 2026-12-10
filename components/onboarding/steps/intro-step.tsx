@@ -83,6 +83,12 @@ export function IntroStep({ brandColor = "#10b981", clientName, niche, artUrl, l
             "linear-gradient(100deg, #05080c 0%, rgba(5,8,12,0.94) 26%, rgba(5,8,12,0.66) 44%, rgba(5,8,12,0.18) 62%, rgba(5,8,12,0) 76%)",
         }}
       />
+      {/* Phone (2026-12-10): the type fills the whole width, so the left-hand scrim above leaves the paragraph on top of the bright half of the
+          picture (Urmolada's jars). A plain darkening behind the text block, phones only. */}
+      <div
+        className="absolute inset-0 pointer-events-none md:hidden"
+        style={{ background: "linear-gradient(180deg, rgba(5,8,12,0.25) 0%, rgba(5,8,12,0.78) 28%, rgba(5,8,12,0.82) 72%, rgba(5,8,12,0.55) 100%)" }}
+      />
       {/* a low vignette so the CTA never sits on a bright floor highlight */}
       <div
         className="absolute inset-x-0 bottom-0 h-1/3 pointer-events-none"

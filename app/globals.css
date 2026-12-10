@@ -332,6 +332,12 @@
 @keyframes tour-card-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tour-ink) 55%, transparent), 0 30px 80px rgba(0,0,0,.65) } 100% { box-shadow: 0 0 0 18px transparent, 0 30px 80px rgba(0,0,0,.65) } }
 .tour-card-in { animation: tour-card-in 260ms cubic-bezier(.2,.8,.2,1) both, tour-card-pulse 1100ms ease-out 260ms 1; }
 @media (prefers-reduced-motion: reduce) { .tour-card-in { animation: none; } }
+/* Phone tour (2026-12-10): the narration is a bottom sheet; onboarding-tour.tsx publishes its height as --tour-sheet-h on <html> (only below
+   1024px; a computer keeps its side card and the variable is unset). Extra room under the page lets the highlighted part scroll up above the
+   sheet (tour-focus.tsx). Outside the tour nothing changes. */
+html[data-tour-sheet] [data-tour-scroll] { padding-bottom: calc(var(--tour-sheet-h, 0px) + 16px); }
+/* the customer file (a centred dialog) ends above the sheet too, so its conversation is not hidden behind the card */
+html[data-tour-sheet] [data-tour-focus="lead-file"] { top: calc((100dvh - var(--tour-sheet-h, 0px)) / 2); height: calc(100dvh - var(--tour-sheet-h, 0px) - 56px); max-height: calc(100dvh - var(--tour-sheet-h, 0px) - 56px); }
 
 
 /* ── Sidebar: one panel that widens on hover (components/dashboard/sidebar.tsx) ───────────

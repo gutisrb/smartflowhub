@@ -278,9 +278,10 @@ function DemoCRMCustomerPanel({ lead, messages, messagesLoading, tourMode, demoM
     )
 
     return (
-        // Facts left, the conversation right, each scrolling on its own.
-        <div className="flex h-full min-h-0">
-        <div className="w-[340px] shrink-0 overflow-y-auto scrollbar-none border-r border-white/[0.07]">
+        // Facts left, the conversation right, each scrolling on its own. On a phone (2026-12-10) they stack, facts first, and the whole file scrolls:
+        // side by side the 340px facts column took the entire screen and squeezed the conversation into a sliver.
+        <div className="flex h-full min-h-0 flex-col md:flex-row overflow-y-auto md:overflow-visible scrollbar-none">
+        <div className="w-full md:w-[340px] shrink-0 md:overflow-y-auto scrollbar-none border-b md:border-b-0 md:border-r border-white/[0.07]">
 
             {/* Outcome — what happened, in a sentence */}
             <div className="p-4">
@@ -389,7 +390,7 @@ function DemoCRMCustomerPanel({ lead, messages, messagesLoading, tourMode, demoM
         </div>
 
         {/* The conversation — same faces and agent marks as the inbox */}
-        <div ref={logRef} data-tour-focus="lead-log" className="flex-1 min-w-0 flex flex-col min-h-0 bg-black/15">
+        <div ref={logRef} data-tour-focus="lead-log" className="flex-1 min-w-0 flex flex-col md:min-h-0 min-h-[380px] bg-black/15">
                 <div className="shrink-0 px-6 py-3.5 border-b border-white/[0.07] flex items-baseline gap-2.5">
                     <span className="text-[11px] font-black uppercase tracking-[0.2em] text-emerald-400">Razgovor sa agentom</span>
                     {messages.length > 0 && (
@@ -407,7 +408,7 @@ function DemoCRMCustomerPanel({ lead, messages, messagesLoading, tourMode, demoM
                         <p className="text-[12px]">Nema zabeleženih poruka za ovaj kontakt.</p>
                     </div>
                 ) : (
-                    <div className="flex-1 overflow-y-auto scrollbar-none px-6 py-5 space-y-3">
+                    <div className="flex-1 overflow-y-auto scrollbar-none px-4 md:px-6 py-5 space-y-3 max-h-[420px] md:max-h-none">
                         {messages.map((msg, idx) => {
                             const isUser  = msg.role === 'user'
                             const hasImage = msg.metadata?.type === 'image'

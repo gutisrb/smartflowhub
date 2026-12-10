@@ -137,8 +137,16 @@ export function focusFollowFor(slot: string | null | undefined): string[] {
   return SLOT_FOLLOW[slot as TourSlot] ?? NO_FOLLOW
 }
 
-export function tourHeroFor(slot: string | null | undefined, isService: boolean): string | null {
-  const h = isService ? TOUR_HEROES.service : TOUR_HEROES.product
+/** This tenant's own hero names (clients.onboarding_copy.tour_heroes, written by the seeder); any it lacks fall back to the fixed ones. */
+export interface TourHeroNames { main?: string | null; intervention?: string | null; lost?: string | null }
+const heroesOf = (isService: boolean, own?: TourHeroNames | null) => {
+  const base = isService ? TOUR_HEROES.service : TOUR_HEROES.product
+  const pick = (v: string | null | undefined, d: string) => (typeof v === "string" && v.trim() ? v.trim() : d)
+  return { main: pick(own?.main, base.main), intervention: pick(own?.intervention, base.intervention), lost: pick(own?.lost, base.lost) }
+}
+
+export function tourHeroFor(slot: string | null | undefined, isService: boolean, own?: TourHeroNames | null): string | null {
+  const h = heroesOf(isService, own)
   switch (slot) {
     case "inbox": case "crm": case "termini":
       return h.main
@@ -154,6 +162,6 @@ export function tourHeroFor(slot: string | null | undefined, isService: boolean)
 }
 
 /** Whose customer file is open on screen — the hero of each CRM beat. */
-export function tourFileFor(slot: string | null | undefined, isService: boolean): string | null {
-  return slot === "crm" || slot === "crm-izgubljen" ? tourHeroFor(slot, isService) : null
+export function tourFileFor(slot: string | null | undefined, isService: boolean, own?: TourHeroNames | null): string | null {
+  return slot === "crm" || slot === "crm-izgubljen" ? tourHeroFor(slot, isService, own) : null
 }

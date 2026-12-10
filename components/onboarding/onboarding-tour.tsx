@@ -139,9 +139,18 @@ export function OnboardingTour({ modules, niche, brandColor = "#10b981", onNavig
     return () => ro.disconnect()
   }, [i, isLg])
 
+  // The phone sheet covers the bottom of the screen; the focus ring (tour-focus.tsx) scrolls its target above it.
+  useEffect(() => {
+    if (isLg) return
+    document.documentElement.style.setProperty("--tour-sheet-h", `${Math.ceil(cardH)}px`)
+    document.documentElement.setAttribute("data-tour-sheet", "")
+    return () => { document.documentElement.style.removeProperty("--tour-sheet-h"); document.documentElement.removeAttribute("data-tour-sheet") }
+  }, [isLg, cardH])
+
   if (!step) return null
 
-  const isBar = last || !isLg
+  // Computer: the last slide (no highlight) is a bar. Phone: every slide is a bottom sheet with the WHOLE card (below).
+  const isBar = last && isLg
   // Light card on a dark product: the one thing on screen nobody can overlook (2026-10-25).
   const ink = readableOn(CARD_BG, brandColor)
 
@@ -176,7 +185,36 @@ export function OnboardingTour({ modules, niche, brandColor = "#10b981", onNavig
     </button>
   )
 
-  // Bar: final slide (no highlight) and small screens.
+  // Phone (2026-12-10, his screenshots: one line "Agent vodi Vaš prodajni ..." and nothing else): a bottom sheet with the whole card, the
+  // same words as on a computer. The ring scrolls its target above it (--tour-sheet-h).
+  if (!isLg) {
+    return (
+      <div ref={cardRef} data-tour-ui className="fixed z-[315] pointer-events-auto inset-x-0 bottom-0 px-3" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
+        <div key={i} className="tour-card-in rounded-2xl shadow-[0_30px_80px_rgba(0,0,0,0.65),0_0_0_1px_rgba(255,255,255,0.5)] max-h-[58dvh] overflow-y-auto"
+          style={{ background: CARD_BG, ["--tour-ink" as string]: ink } as CSSProperties}>
+          <div className="p-4 flex flex-col">
+            <div className="flex items-center gap-2.5">
+              <span className="text-[12px] font-black tracking-wider px-2 py-0.5 rounded-md tabular-nums text-white shrink-0" style={{ background: ink }}>{i + 1}/{steps.length}</span>
+              <span className="text-[11px] tracking-[0.1em] font-black uppercase truncate" style={{ color: ink }}>{step.eyebrow}</span>
+              <button onClick={finish} className="ml-auto shrink-0 text-[12px] font-medium text-[#6B7976] px-1 py-1 whitespace-nowrap">Preskoči</button>
+            </div>
+            <h3 className="mt-2 font-bold text-[#0B1214] leading-[1.15] tracking-[-0.02em] font-outfit text-[19px]">{step.title}</h3>
+            <p className="mt-1.5 text-[#2F3B39] leading-[1.5] text-[13.5px]">{step.body}</p>
+            <p className="mt-1.5 font-semibold leading-[1.4] text-[13.5px]" style={{ color: ink }}>{step.punch}</p>
+            <div className="mt-3 pt-3 border-t border-black/[0.08] flex items-center gap-2">
+              {progress}
+              <div className="ml-auto flex items-center gap-1">
+                {i > 0 && <button onClick={back} className="text-[14px] font-semibold text-[#45524F] px-2 py-2">Nazad</button>}
+                {nextButton}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // Bar: the final slide (no highlight) on a computer.
   if (isBar) {
     return (
       <div data-tour-ui className="fixed z-[315] pointer-events-auto inset-x-0 bottom-0 px-3 pb-3 lg:bottom-6 lg:left-1/2 lg:right-auto lg:-translate-x-1/2 lg:w-[min(780px,calc(100vw-160px))] lg:px-0 lg:pb-0">

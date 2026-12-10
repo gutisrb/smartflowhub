@@ -433,6 +433,8 @@ interface SocialChatbotModuleProps {
     demoPlayback?: boolean
     /** Onboarding tour: select this customer's conversation (by metadata name). */
     tourFocusName?: string
+    /** which panel a phone shows while the tour plays (a computer shows all of them) */
+    tourPhonePanel?: "list" | "chat"
     /** Demo tenant: re-anchor seeded timestamps at read time so nothing goes stale. */
     demoMode?: boolean
 }
@@ -458,7 +460,7 @@ const CHANNEL_HEX: Record<string, string> = {
 }
 const channelHex = (p?: string) => CHANNEL_HEX[(p ?? "").toLowerCase()] ?? "#71717a"
 
-export function SocialChatbotModule({ clientId, selectedBrandIds, clientName, nicheKey, demoPlayback, tourFocusName, demoMode }: SocialChatbotModuleProps) {
+export function SocialChatbotModule({ clientId, selectedBrandIds, clientName, nicheKey, demoPlayback, tourFocusName, tourPhonePanel, demoMode }: SocialChatbotModuleProps) {
     const bookStoreConfig = getBookStoreConfig(clientId)
     const isMultiBrand = (selectedBrandIds?.length ?? 0) > 1
     const brandIds = selectedBrandIds && selectedBrandIds.length > 0 ? selectedBrandIds : [clientId]
@@ -475,6 +477,9 @@ export function SocialChatbotModule({ clientId, selectedBrandIds, clientName, ni
     const [statusFilter, setStatusFilter] = useState<'all' | LeadBucket>('all')
     const [copied, setCopied] = useState(false)
     const [mobilePanel, setMobilePanel] = useState<"list" | "chat" | "profile">("list")
+    // The tour plays the hero thread in the CHAT panel, which a phone shows only under its own tab (2026-12-10: the tour never switched,
+    // so a phone watched the list while the conversation played out of sight). A computer shows all panels; this is inert there.
+    useEffect(() => { if (tourPhonePanel) setMobilePanel(tourPhonePanel) }, [tourPhonePanel, selectedId])
     const [channelFilter, setChannelFilter] = useState<'all' | 'instagram' | 'facebook' | 'whatsapp' | 'website'>('all')
     const [crmRows, setCrmRows] = useState<any[]>([])
     const messagesEndRef = useRef<HTMLDivElement>(null)

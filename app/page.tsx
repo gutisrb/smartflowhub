@@ -66,7 +66,8 @@ export default function DashboardPage() {
   }, [onboardingCopy])
   // The tenant's own accent, floored so it still reads on the dark UI.
   const accent = brandAccent(brandHex)
-  const tourHeroName = showOnboarding ? tourHeroFor(tourSlot, tourIsService) : null
+  const tourOwnHeroes = (onboardingCopy as any)?.tour_heroes ?? null // this demo's real hero names (seed_onboarding_story.mjs); the fixed names are the fallback
+  const tourHeroName = showOnboarding ? tourHeroFor(tourSlot, tourIsService, tourOwnHeroes) : null
   const tourActive = showOnboarding && onboardingPhase === 'tour'
 
   // Every navigation the viewer starts goes through here. While the tour runs only the tour
@@ -361,7 +362,7 @@ export default function DashboardPage() {
           statuses={settings.statuses || ['Novi Lead', 'enriched', 'Kontaktiran', 'Meeting Booked', 'Closed', 'Lost', 'Sent']}
         />
       case 'business-crm':
-        if (demoNiche) return <AgentLeadsModule clientId={effectiveClientId} demoMode nicheKey={inferNicheKey(demoNiche)} tourHighlightName={(tourSlot === 'crm' || tourSlot === 'crm-izgubljen') ? tourHeroName ?? undefined : undefined} orderTracking={!!(onboardingCopy as any)?.business_sheet?.flows?.orderTracking} tourOpenLogName={showOnboarding ? tourFileFor(tourSlot, tourIsService) ?? undefined : undefined} />
+        if (demoNiche) return <AgentLeadsModule clientId={effectiveClientId} demoMode nicheKey={inferNicheKey(demoNiche)} tourHighlightName={(tourSlot === 'crm' || tourSlot === 'crm-izgubljen') ? tourHeroName ?? undefined : undefined} orderTracking={!!(onboardingCopy as any)?.business_sheet?.flows?.orderTracking} tourOpenLogName={showOnboarding ? tourFileFor(tourSlot, tourIsService, tourOwnHeroes) ?? undefined : undefined} />
         return <GrowthEngineModule
           clientId={effectiveClientId}
           tableName="kontakti"
@@ -394,7 +395,7 @@ export default function DashboardPage() {
       case 'agent-leads':
         return <AgentLeadsModule clientId={effectiveClientId} terminology={terminology} selectedBrandIds={isBookStoreClient && selectedBrandIds.length > 1 ? selectedBrandIds : undefined} />
       case 'social-chatbot':
-        return <SocialChatbotModule clientId={effectiveClientId} selectedBrandIds={isBookStoreClient && selectedBrandIds.length > 0 ? selectedBrandIds : undefined} clientName={clientName} nicheKey={demoNiche ? inferNicheKey(demoNiche) : undefined} demoMode={!!demoNiche} demoPlayback={inboxPlayback} tourFocusName={(tourSlot === 'inbox' || tourSlot === 'inbox-intervencija' || tourSlot === 'inbox-odgovor') ? tourHeroName ?? undefined : undefined} />
+        return <SocialChatbotModule clientId={effectiveClientId} selectedBrandIds={isBookStoreClient && selectedBrandIds.length > 0 ? selectedBrandIds : undefined} clientName={clientName} nicheKey={demoNiche ? inferNicheKey(demoNiche) : undefined} demoMode={!!demoNiche} demoPlayback={inboxPlayback} tourFocusName={(tourSlot === 'inbox' || tourSlot === 'inbox-intervencija' || tourSlot === 'inbox-odgovor') ? tourHeroName ?? undefined : undefined} tourPhonePanel={showOnboarding && (tourSlot === 'inbox' || tourSlot === 'inbox-intervencija' || tourSlot === 'inbox-odgovor') ? 'chat' : undefined} />
       case 'website-chatbot':
         return <WebsiteChatbotModule clientId={effectiveClientId} />
       case 'chatbot-analytics':
